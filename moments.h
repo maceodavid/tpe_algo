@@ -4,14 +4,14 @@
 #include <image.h>
 
 /*
- * Calcule les moments d'ordre 0, 1 et 2 des pixels du bloc "bloc".
- * n : nombre de blocs par ligne (colonnes de la partition)
- * m : nombre de blocs par colonne (lignes de la partition)
- * M0 : nombre de pixels dans le bloc
- * M1 : somme des intensites/couleurs (taille 3, indice 0 utilise en gris)
- * M2 : somme des carres des intensites/couleurs (taille 3)
+ * Compute moments of order 0, 1 and 2 for pixels in block "block".
+ * n: number of blocks per row (partition columns)
+ * m: number of blocks per column (partition rows)
+ * M0: number of pixels in the block
+ * M1: sum of intensities/colors (size 3, index 0 used for grayscale)
+ * M2: sum of squared intensities/colors (size 3)
  */
-extern void give_moments(image img, int bloc, int n, int m,
-                             int *M0, double *M1, double *M2);
+extern void give_moments(image img, int block, int n, int m,
+                         int *M0, double *M1, double *M2);
 
 #endif

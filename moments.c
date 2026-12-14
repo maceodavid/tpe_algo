@@ -4,38 +4,37 @@
 #include "moments.h"
 
 /*
- * Numerotation des blocs (indexation 0) :
- * les blocs sont numerotes de gauche a droite puis de haut en bas.
- * le bloc p (0-based) est a la ligne = p / n, colonne = p % n,
- * ou n est le nombre de blocs par ligne (colonnes) et m le nombre de
- * lignes de blocs.
+ * Block numbering (0-based):
+ * blocks are numbered left-to-right, top-to-bottom.
+ * block p (0-based) is at row = p / n, col = p % n,
+ * where n is the number of blocks per row (columns) and m the number of
+ * block rows.
  *
- * Voisins de p (s'ils existent) :
- *   au-dessus : p - n   (ligne > 0)
- *   en dessous : p + n  (ligne < m-1)
- *   a gauche  : p - 1   (colonne > 0)
- *   a droite  : p + 1   (colonne < n-1)
+ * Neighbors of p (when they exist):
+ *   above: p - n   (row > 0)
+ *   below: p + n   (row < m-1)
+ *   left:  p - 1   (col > 0)
+ *   right: p + 1   (col < n-1)
  *
- * Coordonnees du pixel haut-gauche du bloc p :
- *   largeur_bloc = L / n, hauteur_bloc = H / m
- *   (x0, y0) = (colonne * largeur_bloc, ligne * hauteur_bloc)
- * La derniere colonne/ligne absorbe le reste pour couvrir toute l'image.
+ * Top-left pixel coordinates of block p:
+ *   block_width  = L / n, block_height = H / m
+ *   (x0, y0) = (col * block_width, row * block_height)
+ * The last column/row absorbs the remainder so the whole image is covered.
  *
- * NOTE sur image_get_pixel(img, i, j) : dans ce module, le premier
- * argument est la ligne (i, 0..hauteur-1) et le second la colonne
- * (j, 0..largeur-1).
+ * NOTE on image_get_pixel(img, i, j): in this module the first argument
+ * is the row (i, 0..height-1) and the second the column (j, 0..width-1).
  */
 
-void give_moments(image img, int bloc, int n, int m,
-                      int *M0, double *M1, double *M2)
+void give_moments(image img, int block, int n, int m,
+                  int *M0, double *M1, double *M2)
 {
-    int largeur = image_give_largeur(img);
-    int hauteur = image_give_hauteur(img);
-    int dimension = image_give_dim(img);
-    int ligne, colonne;
+    int width = image_give_largeur(img);
+    int height = image_give_hauteur(img);
+    int dim = image_give_dim(img);
+    int row, col;
     int x0, y0, x1, y1;
-    int x, y, canal;
-    int largeur_bloc, hauteur_bloc;
+    int x, y, c;
+    int block_width, block_height;
 
     if (n <= 0 || m <= 0 || img == NULL) {
         if (M0) *M0 = 0;
@@ -44,17 +43,17 @@ void give_moments(image img, int bloc, int n, int m,
         return;
     }
 
-    ligne = bloc / n;
-    colonne = bloc % n;
+    row = block / n;
+    col = block % n;
 
-    largeur_bloc = largeur / n;
-    hauteur_bloc = hauteur / m;
+    block_width = width / n;
+    block_height = height / m;
 
-    x0 = colonne * largeur_bloc;
-    y0 = ligne * hauteur_bloc;
-    /* la derniere colonne/ligne absorbe le reste */
-    x1 = (colonne == n - 1) ? largeur : (colonne + 1) * largeur_bloc;
-    y1 = (ligne == m - 1) ? hauteur : (ligne + 1) * hauteur_bloc;
+    x0 = col * block_width;
+    y0 = row * block_height;
+    /* last column/row absorbs the remainder */
+    x1 = (col == n - 1) ? width : (col + 1) * block_width;
+    y1 = (row == m - 1) ? height : (row + 1) * block_height;
 
     *M0 = 0;
     M1[0] = M1[1] = M1[2] = 0.0;
@@ -62,15 +61,15 @@ void give_moments(image img, int bloc, int n, int m,
 
     for (y = y0; y < y1; y++) {
         for (x = x0; x < x1; x++) {
-            /* image_get_pixel attend (ligne, colonne) = (y, x) */
+            /* image_get_pixel expects (row, col) = (y, x) */
             int *pixel = image_get_pixel(img, y, x);
             (*M0)++;
-            for (canal = 0; canal < dimension; canal++) {
-                double valeur = (double)pixel[canal];
-                M1[canal] += valeur;
-                M2[canal] += valeur * valeur;
+            for (c = 0; c < dim; c++) {
+                double value = (double)pixel[c];
+                M1[c] += value;
+                M2[c] += value * value;
             }
         }
     }
-    /* Pour un niveau de gris (dimension==1), M1[1],M1[2],M2[1],M2[2] restent a 0. */
+    /* For grayscale (dim==1), M1[1],M1[2],M2[1],M2[2] remain 0. */
 }
